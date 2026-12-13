@@ -1,0 +1,21 @@
+services:
+  pipeline:
+    build:
+      context: .
+    init: true
+    environment:
+      DATABRICKS_CONFIG_PROFILE: DEFAULT
+      DATABRICKS_CONFIG_FILE: /home/app/.databrickscfg
+      DATABRICKS_HOST: https://dbc-8fa96bc0-518a.cloud.databricks.com
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+      VGSALES_SOURCE_PATH: /data/vgsales.csv
+    volumes:
+      - type: bind
+        source: ./docker/databrickscfg
+        target: /home/app/.databrickscfg
+        read_only: true
+      - type: bind
+        source: ${VGSALES_SOURCE_FILE:?Set VGSALES_SOURCE_FILE to the local vgsales.csv path}
+        target: /data/vgsales.csv
+        read_only: true
+    command: ["python", "scripts/run_pipeline.py", "--stage", "all"]

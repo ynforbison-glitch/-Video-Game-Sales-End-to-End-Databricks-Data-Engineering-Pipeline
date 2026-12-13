@@ -1,0 +1,88 @@
+resources:
+  jobs:
+    vgsales_medallion_pipeline:
+      name: "[${bundle.target}] Video Game Sales Medallion Pipeline"
+      description: >
+        End-to-end Bronze -> Silver -> Data Quality -> Gold -> Verification
+        pipeline for the Video Game Sales dataset running on Databricks Serverless Compute.
+      max_concurrent_runs: 1
+
+      environments:
+        - environment_key: vgsales_serverless_env
+          spec:
+            client: "2"
+            dependencies:
+              - ../dist/*.whl
+              - pyyaml>=6.0.2
+
+      tasks:
+        - task_key: ingest_bronze
+          description: "Ingest raw vgsales.csv from Unity Catalog Volume into Bronze Delta table."
+          environment_key: vgsales_serverless_env
+          max_retries: 2
+          min_retry_interval_millis: 15000
+          python_wheel_task:
+            package_name: vgsales-data-engineering
+            entry_point: vgsales-pipeline
+            parameters:
+              - "--stage"
+              - "bronze"
+              - "--skip-upload"
+
+        - task_key: transform_silver_and_quarantine
+          description: "Clean, standardize, deduplicate, and route invalid records to Quarantine."
+          depends_on:
+            - task_key: ingest_bronze
+          environment_key: vgsales_serverless_env
+          max_retries: 2
+          min_retry_interval_millis: 15000
+          python_wheel_task:
+            package_name: vgsales-data-engineering
+            entry_point: vgsales-pipeline
+            parameters:
+              - "--stage"
+              - "silver"
+              - "--skip-upload"
+
+        - task_key: run_data_quality_gate
+          description: "Execute reusable PySpark data quality checks, persist results, and enforce gate."
+          depends_on:
+            - task_key: transform_silver_and_quarantine
+          environment_key: vgsales_serverless_env
+          max_retries: 1
+          min_retry_interval_millis: 10000
+          python_wheel_task:
+            package_name: vgsales-data-engineering
+            entry_point: vgsales-pipeline
+            parameters:
+              - "--stage"
+              - "quality"
+              - "--skip-upload"
+
+        - task_key: build_gold_analytics
+          description: "Generate all 8 optimized Gold analytical Delta tables."
+          depends_on:
+            - task_key: run_data_quality_gate
+          environment_key: vgsales_serverless_env
+          max_retries: 2
+          min_retry_interval_millis: 15000
+          python_wheel_task:
+            package_name: vgsales-data-engineering
+            entry_point: vgsales-pipeline
+            parameters:
+              - "--stage"
+              - "gold"
+              - "--skip-upload"
+
+        - task_key: verify_all_tables
+          description: "Verify Bronze, Silver, Quarantine, DQ, and all Gold tables are populated."
+          depends_on:
+            - task_key: build_gold_analytics
+          environment_key: vgsales_serverless_env
+          python_wheel_task:
+            package_name: vgsales-data-engineering
+            entry_point: vgsales-pipeline
+            parameters:
+              - "--stage"
+              - "verify_tables"
+              - "--skip-upload"

@@ -1,0 +1,727 @@
+{
+  "datasets": [
+    {
+      "name": "ds_market_cube",
+      "displayName": "Video Game Market Analytical Cube",
+      "query": "SELECT CAST(year AS STRING) AS year_label, year, platform, genre, publisher, game_releases, na_sales, eu_sales, jp_sales, other_sales, global_sales FROM workspace.vgsales.gold_genre_platform_analysis WHERE year IS NOT NULL"
+    },
+    {
+      "name": "ds_top_games_detail",
+      "displayName": "Top Performing Games",
+      "query": "SELECT sales_rank, name, platform, year, genre, publisher, na_sales, eu_sales, jp_sales, other_sales, global_sales FROM workspace.vgsales.gold_top_games ORDER BY sales_rank ASC LIMIT 100"
+    },
+    {
+      "name": "ds_regional_summary",
+      "displayName": "Regional Market Comparison",
+      "query": "SELECT region, total_sales, share_of_regional_total_pct FROM workspace.vgsales.gold_sales_by_region ORDER BY total_sales DESC"
+    }
+  ],
+  "pages": [
+    {
+      "name": "market_analysis",
+      "displayName": "Market Analysis",
+      "layout": [
+        {
+          "widget": {
+            "name": "market_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Video Game Market Analysis",
+                "Interactive exploration of platform performance, genre trends, publisher dominance, and regional markets. Use the filters below to slice all market visuals."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_year",
+            "queries": [
+              {
+                "name": "filter_filter_year",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "year_label",
+                      "expression": "`year_label`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "Release Year"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "year_label",
+                    "displayName": "Release Year",
+                    "queryName": "filter_filter_year"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_platform",
+            "queries": [
+              {
+                "name": "filter_filter_platform",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "platform",
+                      "expression": "`platform`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "Platform"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "platform",
+                    "displayName": "Platform",
+                    "queryName": "filter_filter_platform"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_genre",
+            "queries": [
+              {
+                "name": "filter_filter_genre",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "genre",
+                      "expression": "`genre`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "Genre"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "genre",
+                    "displayName": "Genre",
+                    "queryName": "filter_filter_genre"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_publisher",
+            "queries": [
+              {
+                "name": "filter_filter_publisher",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "publisher",
+                      "expression": "`publisher`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "Publisher"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "publisher",
+                    "displayName": "Publisher",
+                    "queryName": "filter_filter_publisher"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "mkt_platform_perf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "platform",
+                      "expression": "`platform`"
+                    },
+                    {
+                      "name": "sum_global_sales",
+                      "expression": "SUM(`global_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "platform",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Platform"
+                },
+                "y": {
+                  "fieldName": "sum_global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Platform Performance Comparison (Global Sales M)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mkt_genre_perf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "genre",
+                      "expression": "`genre`"
+                    },
+                    {
+                      "name": "sum_global_sales",
+                      "expression": "SUM(`global_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "genre",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Genre"
+                },
+                "y": {
+                  "fieldName": "sum_global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Genre Performance Comparison (Global Sales M)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 6,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mkt_genre_platform_heatmap",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "platform",
+                      "expression": "`platform`"
+                    },
+                    {
+                      "name": "genre",
+                      "expression": "`genre`"
+                    },
+                    {
+                      "name": "sum_global_sales",
+                      "expression": "SUM(`global_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "platform",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Platform"
+                },
+                "y": {
+                  "fieldName": "genre",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Genre"
+                },
+                "color": {
+                  "fieldName": "sum_global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Genre vs. Platform Sales Heatmap (Global Sales M)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "mkt_annual_sales",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "sum_global_sales",
+                      "expression": "SUM(`global_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "year",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Release Year"
+                },
+                "y": {
+                  "fieldName": "sum_global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Annual Global Sales Trend (Millions)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mkt_releases_by_year",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "year_label",
+                      "expression": "`year_label`"
+                    },
+                    {
+                      "name": "sum_game_releases",
+                      "expression": "SUM(`game_releases`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "year_label",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Release Year"
+                },
+                "y": {
+                  "fieldName": "sum_game_releases",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Game Releases"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Number of Game Releases by Year"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 19,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mkt_publisher_perf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_market_cube",
+                  "fields": [
+                    {
+                      "name": "publisher",
+                      "expression": "`publisher`"
+                    },
+                    {
+                      "name": "sum_global_sales",
+                      "expression": "SUM(`global_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "publisher",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Publisher"
+                },
+                "y": {
+                  "fieldName": "sum_global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "North America vs. Global Sales by Publisher"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 25,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mkt_regional_comp",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_regional_summary",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "total_sales",
+                      "expression": "`total_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Region"
+                },
+                "y": {
+                  "fieldName": "total_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Total Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Regional Market Comparison (Total Sales M)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 25,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mkt_top_games_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_top_games_detail",
+                  "fields": [
+                    {
+                      "name": "sales_rank",
+                      "expression": "`sales_rank`"
+                    },
+                    {
+                      "name": "name",
+                      "expression": "`name`"
+                    },
+                    {
+                      "name": "platform",
+                      "expression": "`platform`"
+                    },
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "genre",
+                      "expression": "`genre`"
+                    },
+                    {
+                      "name": "publisher",
+                      "expression": "`publisher`"
+                    },
+                    {
+                      "name": "na_sales",
+                      "expression": "`na_sales`"
+                    },
+                    {
+                      "name": "eu_sales",
+                      "expression": "`eu_sales`"
+                    },
+                    {
+                      "name": "jp_sales",
+                      "expression": "`jp_sales`"
+                    },
+                    {
+                      "name": "other_sales",
+                      "expression": "`other_sales`"
+                    },
+                    {
+                      "name": "global_sales",
+                      "expression": "`global_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "sales_rank",
+                    "displayName": "Rank"
+                  },
+                  {
+                    "fieldName": "name",
+                    "displayName": "Game Title"
+                  },
+                  {
+                    "fieldName": "platform",
+                    "displayName": "Platform"
+                  },
+                  {
+                    "fieldName": "year",
+                    "displayName": "Year"
+                  },
+                  {
+                    "fieldName": "genre",
+                    "displayName": "Genre"
+                  },
+                  {
+                    "fieldName": "publisher",
+                    "displayName": "Publisher"
+                  },
+                  {
+                    "fieldName": "na_sales",
+                    "displayName": "NA Sales (M)"
+                  },
+                  {
+                    "fieldName": "eu_sales",
+                    "displayName": "EU Sales (M)"
+                  },
+                  {
+                    "fieldName": "jp_sales",
+                    "displayName": "JP Sales (M)"
+                  },
+                  {
+                    "fieldName": "other_sales",
+                    "displayName": "Other Sales (M)"
+                  },
+                  {
+                    "fieldName": "global_sales",
+                    "displayName": "Global Sales (M)"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top Performing Games \u2014 Detailed Analytical Table"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 31,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+bundle:
+  name: vgsales-data-engineering
+
+include:
+  - resources/*.yml
+
+artifacts:
+  vgsales_wheel:
+    type: whl
+    build: uv build --wheel
+    path: .
+
+variables:
+  catalog:
+    description: Target Unity Catalog name
+    default: workspace
+  schema:
+    description: Target Unity Catalog schema name
+    default: vgsales
+  warehouse_id:
+    description: Authorized Databricks SQL Warehouse ID
+    default: "14c6c26513fa95ee"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      profile: DEFAULT

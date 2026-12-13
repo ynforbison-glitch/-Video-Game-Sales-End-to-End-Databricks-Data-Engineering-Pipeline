@@ -1,0 +1,45 @@
+databricks:
+  profile: "DEFAULT"
+  serverless: true
+  warehouse_id: "14c6c26513fa95ee"
+  catalog: "workspace"
+  schema: "vgsales"
+  volume: "raw_data"
+
+source:
+  local_path: "/Users/mac/Downloads/vgsales.csv"
+  volume_subpath: "raw/vgsales.csv"
+
+tables:
+  bronze: "vgsales_bronze"
+  silver: "vgsales_silver"
+  quarantine: "vgsales_quarantine"
+  data_quality: "vgsales_data_quality_results"
+  gold:
+    sales_overview: "gold_sales_overview"
+    sales_by_year: "gold_sales_by_year"
+    sales_by_genre: "gold_sales_by_genre"
+    sales_by_platform: "gold_sales_by_platform"
+    sales_by_publisher: "gold_sales_by_publisher"
+    sales_by_region: "gold_sales_by_region"
+    top_games: "gold_top_games"
+    genre_platform_analysis: "gold_genre_platform_analysis"
+
+data_quality:
+  min_valid_year: 1970
+  max_valid_year: 2026
+  sales_reconciliation_tolerance: 0.02
+  required_columns:
+    - "Rank"
+    - "Name"
+    - "Platform"
+    - "Year"
+    - "Genre"
+    - "Publisher"
+    - "NA_Sales"
+    - "EU_Sales"
+    - "JP_Sales"
+    - "Other_Sales"
+    - "Global_Sales"
+  fail_on_critical: true
+  min_silver_pass_rate_pct: 95.0

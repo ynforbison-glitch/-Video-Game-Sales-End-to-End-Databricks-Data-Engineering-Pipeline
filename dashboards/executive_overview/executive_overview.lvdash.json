@@ -1,0 +1,682 @@
+{
+  "datasets": [
+    {
+      "name": "ds_overview",
+      "displayName": "Sales Overview KPIs",
+      "query": "SELECT total_global_sales, total_game_releases, total_platforms, total_publishers, total_genres, CONCAT(CAST(earliest_release_year AS STRING), ' - ', CAST(latest_release_year AS STRING)) AS year_span FROM workspace.vgsales.gold_sales_overview"
+    },
+    {
+      "name": "ds_sales_by_year",
+      "displayName": "Global Sales by Year",
+      "query": "SELECT year, game_releases, global_sales, na_sales, eu_sales, jp_sales, other_sales FROM workspace.vgsales.gold_sales_by_year ORDER BY year"
+    },
+    {
+      "name": "ds_sales_by_genre",
+      "displayName": "Global Sales by Genre",
+      "query": "SELECT genre, global_sales, game_releases, market_share_pct FROM workspace.vgsales.gold_sales_by_genre ORDER BY global_sales DESC"
+    },
+    {
+      "name": "ds_sales_by_platform",
+      "displayName": "Top Platforms by Global Sales",
+      "query": "SELECT platform, global_sales, game_releases, market_share_pct FROM workspace.vgsales.gold_sales_by_platform ORDER BY global_sales DESC LIMIT 15"
+    },
+    {
+      "name": "ds_sales_by_region",
+      "displayName": "Regional Sales Contribution",
+      "query": "SELECT region, total_sales, share_of_regional_total_pct FROM workspace.vgsales.gold_sales_by_region ORDER BY total_sales DESC"
+    },
+    {
+      "name": "ds_top_10_games",
+      "displayName": "Top 10 Games by Global Sales",
+      "query": "SELECT name, platform, year, genre, publisher, global_sales FROM workspace.vgsales.gold_top_games ORDER BY sales_rank ASC LIMIT 10"
+    },
+    {
+      "name": "ds_top_10_publishers",
+      "displayName": "Top 10 Publishers by Global Sales",
+      "query": "SELECT publisher, global_sales, game_releases, market_share_pct FROM workspace.vgsales.gold_sales_by_publisher ORDER BY global_sales DESC LIMIT 10"
+    }
+  ],
+  "pages": [
+    {
+      "name": "executive_overview",
+      "displayName": "Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "exec_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Video Game Sales \u2014 Executive Overview",
+                "Global video game sales performance across platforms, genres, publishers, and regions (units in millions)."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_sales",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_overview",
+                  "fields": [
+                    {
+                      "name": "total_global_sales",
+                      "expression": "`total_global_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_global_sales",
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Global Sales (M)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_games",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_overview",
+                  "fields": [
+                    {
+                      "name": "total_game_releases",
+                      "expression": "`total_game_releases`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_game_releases",
+                  "displayName": "Game Releases"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Game Releases"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_platforms",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_overview",
+                  "fields": [
+                    {
+                      "name": "total_platforms",
+                      "expression": "`total_platforms`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_platforms",
+                  "displayName": "Platforms"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Platforms"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_publishers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_overview",
+                  "fields": [
+                    {
+                      "name": "total_publishers",
+                      "expression": "`total_publishers`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_publishers",
+                  "displayName": "Publishers"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Publishers"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_genres",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_overview",
+                  "fields": [
+                    {
+                      "name": "total_genres",
+                      "expression": "`total_genres`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_genres",
+                  "displayName": "Genres"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Number of Genres"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 5,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_year_span",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_overview",
+                  "fields": [
+                    {
+                      "name": "year_span",
+                      "expression": "`year_span`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "year_span",
+                  "displayName": "Earliest - Latest Year"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Release Year Span"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 5,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_sales_by_year",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_sales_by_year",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "global_sales",
+                      "expression": "`global_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "year",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Release Year"
+                },
+                "y": {
+                  "fieldName": "global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Global Sales by Release Year (Millions)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_sales_by_genre",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_sales_by_genre",
+                  "fields": [
+                    {
+                      "name": "genre",
+                      "expression": "`genre`"
+                    },
+                    {
+                      "name": "global_sales",
+                      "expression": "`global_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "genre",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Genre"
+                },
+                "y": {
+                  "fieldName": "global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Global Sales by Genre (Millions)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_sales_by_platform",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_sales_by_platform",
+                  "fields": [
+                    {
+                      "name": "platform",
+                      "expression": "`platform`"
+                    },
+                    {
+                      "name": "global_sales",
+                      "expression": "`global_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "platform",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Platform"
+                },
+                "y": {
+                  "fieldName": "global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 15 Platforms by Global Sales (Millions)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 14,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_sales_by_region_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_sales_by_region",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "total_sales",
+                      "expression": "`total_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Region"
+                },
+                "y": {
+                  "fieldName": "total_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Total Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Global Sales by Region (Millions)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_regional_share_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_sales_by_region",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "total_sales",
+                      "expression": "`total_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "total_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Total Sales (M)"
+                },
+                "color": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Region"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Regional Sales Contribution (%)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 20,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_top_10_games",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_top_10_games",
+                  "fields": [
+                    {
+                      "name": "name",
+                      "expression": "`name`"
+                    },
+                    {
+                      "name": "global_sales",
+                      "expression": "`global_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Game Title"
+                },
+                "y": {
+                  "fieldName": "global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 10 Games by Global Sales (Millions)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_top_10_publishers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_top_10_publishers",
+                  "fields": [
+                    {
+                      "name": "publisher",
+                      "expression": "`publisher`"
+                    },
+                    {
+                      "name": "global_sales",
+                      "expression": "`global_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "publisher",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Publisher"
+                },
+                "y": {
+                  "fieldName": "global_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Global Sales (M)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 10 Publishers by Global Sales (Millions)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 26,
+            "width": 3,
+            "height": 7
+          }
+        }
+      ]
+    }
+  ]
+}
